@@ -518,13 +518,13 @@ struct PanelView: View {
                     .lineLimit(1)
                 Spacer()
                 Button { goUp() } label: { Image(systemName: "arrow.up") }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(PressableButtonStyle(scale: 0.88))
                     .help("На уровень выше")
                 Button { refresh() } label: { Image(systemName: "arrow.clockwise") }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(PressableButtonStyle(scale: 0.88))
                     .help("Обновить")
                 Button { showNewFolder() } label: { Image(systemName: "folder.badge.plus") }
-                    .buttonStyle(.borderless)
+                    .buttonStyle(PressableButtonStyle(scale: 0.88))
                     .help("Новая папка")
             }
             .padding(.horizontal, 8)

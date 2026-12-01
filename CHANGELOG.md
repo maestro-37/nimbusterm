@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.1 — 2026-12-01
+
+### Sessions
+- **Copy IP** in the session context menu (and **Copy IP:port** for non-default ports);
+  the value goes to the clipboard and the status bar.
+
+### Session editor
+- The login method picker (Password / Key / Agent) moved into **Connection**, right above
+  the credential fields it controls, and is now segmented.
+- `ProxyJump` moved to the **SSH** section; the separate Authentication section is gone.
+
+### UI
+- Toolbar, close-tab, broadcast and SFTP panel buttons now visibly react when pressed.
+- Over the terminal overlay cards the cursor is an arrow instead of the text-selection
+  I-beam inherited from the terminal view.
+
 ## 1.1.0 — 2026-11-26
 
 ### Passwords

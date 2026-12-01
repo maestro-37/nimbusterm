@@ -115,6 +115,7 @@ struct TerminalPaneView: View {
                 .frame(width: 24, height: 22)
                 .padding(6)
                 .opacity(0.75)
+                .background(ArrowCursorView())
                 .accessibilityLabel("Действия с панелью")
             }
         }
@@ -160,6 +161,7 @@ struct TerminalPaneView: View {
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.quaternary))
         .shadow(radius: 12)
+        .background(ArrowCursorView())
     }
 
     private var endedOverlay: some View {
@@ -181,6 +183,7 @@ struct TerminalPaneView: View {
         .padding(20)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(.quaternary))
+        .background(ArrowCursorView())
     }
 
     private var exitText: String {

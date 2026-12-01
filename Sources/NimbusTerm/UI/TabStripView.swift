@@ -98,7 +98,7 @@ struct TabItemView: View {
                     .padding(3)
                     .background(hovered ? Color.secondary.opacity(0.18) : .clear, in: Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(PressableButtonStyle(scale: 0.9))
             .foregroundStyle(.secondary)
             .padding(.trailing, 7)
             .accessibilityLabel("Закрыть вкладку")
@@ -244,7 +244,7 @@ struct BroadcastToggle: View {
             Image(systemName: "dot.radiowaves.left.and.right")
                 .foregroundStyle(tab.isBroadcast ? Color.accentColor : Color.secondary)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(PressableButtonStyle())
         .padding(.trailing, 10)
         .help("Отправлять ввод во все панели (⇧⌘B)")
         .accessibilityLabel("Broadcast ввода")

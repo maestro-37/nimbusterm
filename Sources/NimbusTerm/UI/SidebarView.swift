@@ -31,7 +31,7 @@ struct SidebarView: View {
                     } label: {
                         Image(systemName: "xmark.circle.fill")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(PressableButtonStyle(scale: 0.9))
                     .foregroundStyle(.secondary)
                 }
             }
@@ -222,19 +222,19 @@ struct SessionRow: View {
                 }
             }
             Divider()
+            if !session.host.isEmpty {
+                Button("Копировать IP") { copyToPasteboard(session.host) }
+                if session.port > 0 && session.port != session.protocolKind.defaultPort {
+                    Button("Копировать IP:порт") { copyToPasteboard("\(session.host):\(session.port)") }
+                }
+            }
             if session.protocolKind == .ssh || session.protocolKind == .sftp {
                 Button("Копировать ssh-команду") {
-                    let command = SSHCommandBuilder.printableCommand(for: session)
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(command, forType: .string)
-                    app.statusMessage = command
+                    copyToPasteboard(SSHCommandBuilder.printableCommand(for: session))
                 }
             } else if session.protocolKind == .rawTCP {
                 Button("Копировать nc-команду") {
-                    let command = "nc \(session.host) \(session.port)"
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(command, forType: .string)
-                    app.statusMessage = command
+                    copyToPasteboard("nc \(session.host) \(session.port)")
                 }
             }
             if session.favorite {
@@ -260,6 +260,12 @@ struct SessionRow: View {
             text += ":\(session.port)"
         }
         return text
+    }
+
+    private func copyToPasteboard(_ text: String) {
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        app.statusMessage = text
     }
 
     private func setFavorite(_ value: Bool) {

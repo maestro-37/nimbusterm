@@ -48,6 +48,14 @@ public enum SessionProtocol: String, Codable, CaseIterable, Identifiable, Sendab
 public enum SSHAuth: String, Codable, CaseIterable, Identifiable, Sendable {
     case agent, key, password
     public var id: String { rawValue }
+    public var shortLabel: String {
+        switch self {
+        case .agent: return String(localized: "Агент")
+        case .key: return String(localized: "Ключ")
+        case .password: return String(localized: "Пароль")
+        }
+    }
+
     public var displayName: String {
         switch self {
         case .agent: return "SSH agent / ~/.ssh/config"

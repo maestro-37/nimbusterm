@@ -175,7 +175,7 @@ struct MainWindow: View {
                 .frame(width: 28, height: 22)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.borderless)
+        .buttonStyle(PressableButtonStyle())
         .help(help)
         .accessibilityLabel(label)
     }

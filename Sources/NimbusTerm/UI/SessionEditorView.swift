@@ -50,24 +50,42 @@ struct SessionEditorView: View {
                         TextField("Порт", value: $draft.port, format: .number)
                         TextField("Пользователь", text: $draft.user)
                         if draft.protocolKind == .ssh || draft.protocolKind == .sftp {
-                            SecureField(LocalizedStringKey(passwordLabel), text: $password)
-                            if hasStoredPassword {
-                                HStack {
-                                    Label("Сохранён в Keychain", systemImage: "checkmark.seal")
-                                        .font(.caption)
-                                        .foregroundStyle(.green)
-                                    Spacer()
-                                    Button("Удалить", role: .destructive) {
-                                        removePassword = true
-                                        hasStoredPassword = false
-                                        password = ""
-                                    }
-                                    .buttonStyle(.link)
+                            Picker("Способ", selection: $draft.auth) {
+                                ForEach(SSHAuth.allCases) { auth in
+                                    Text(auth.shortLabel).tag(auth)
                                 }
                             }
-                            Text(LocalizedStringKey(passwordHint))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
+                            .pickerStyle(.segmented)
+                            if draft.auth == .key {
+                                HStack {
+                                    TextField("Файл ключа", text: $draft.identityFile, prompt: Text("~/.ssh/id_ed25519"))
+                                    Button("Выбрать…") { chooseKey() }
+                                }
+                            }
+                            if draft.auth == .agent {
+                                Text("Ключи берутся из ssh-agent, пароль не запрашивается.")
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                SecureField(LocalizedStringKey(passwordLabel), text: $password, prompt: Text("••••••"))
+                                if hasStoredPassword {
+                                    HStack {
+                                        Label("Сохранён в Keychain", systemImage: "checkmark.seal")
+                                            .font(.caption)
+                                            .foregroundStyle(.green)
+                                        Spacer()
+                                        Button("Удалить", role: .destructive) {
+                                            removePassword = true
+                                            hasStoredPassword = false
+                                            password = ""
+                                        }
+                                        .buttonStyle(.link)
+                                    }
+                                }
+                                Text(LocalizedStringKey(passwordHint))
+                                    .font(.caption2)
+                                    .foregroundStyle(.secondary)
+                            }
                         }
                         if draft.protocolKind == .rdp || draft.protocolKind == .vnc {
                             Text("Пароль и параметры сеанса хранит внешний клиент (Windows App / Screen Sharing).")
@@ -78,21 +96,6 @@ struct SessionEditorView: View {
                 }
 
                 if draft.protocolKind == .ssh || draft.protocolKind == .sftp {
-                    Section("Аутентификация") {
-                        Picker("Способ", selection: $draft.auth) {
-                            ForEach(SSHAuth.allCases) { auth in
-                                Text(auth.displayName).tag(auth)
-                            }
-                        }
-                        if draft.auth == .key {
-                            HStack {
-                                TextField("Файл ключа", text: $draft.identityFile, prompt: Text("~/.ssh/id_ed25519"))
-                                Button("Выбрать…") { chooseKey() }
-                            }
-                        }
-                        TextField("ProxyJump", text: $draft.proxyJump, prompt: Text("user@bastion"))
-                    }
-
                     Section("SSH") {
                         HStack {
                             Picker("X11", selection: $draft.x11) {
@@ -102,6 +105,7 @@ struct SessionEditorView: View {
                             }
                             Toggle("Сжатие", isOn: $draft.compression)
                         }
+                        TextField("ProxyJump", text: $draft.proxyJump, prompt: Text("user@bastion"))
                         TextField("Keepalive, сек", value: $draft.keepalive, format: .number)
                         TextField("Команда при входе", text: $draft.startupCommand, prompt: Text("tmux attach"))
                         TextField("Доп. аргументы ssh", text: $draft.extraArgs, prompt: Text("-o ForwardAgent=yes"))

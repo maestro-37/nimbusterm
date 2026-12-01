@@ -31,6 +31,7 @@
 "sftp: сессия закрыта" = "sftp: session closed";
 "ssh-copy-id завершился с кодом %d" = "ssh-copy-id exited with code %d";
 "ssh-keygen завершился с кодом %d" = "ssh-keygen exited with code %d";
+"Агент" = "Agent";
 "Аутентификация" = "Authentication";
 "Без имени" = "Untitled";
 "Без папки" = "No folder";
@@ -107,10 +108,13 @@
 "Как в системе" = "System";
 "Ключ" = "Key";
 "Ключ %@ установлен на %@" = "Key %@ installed on %@";
+"Ключи берутся из ssh-agent, пароль не запрашивается." = "Keys come from ssh-agent; no password is requested.";
 "Ключи…" = "Keys…";
 "Команда" = "Command";
 "Команда при входе" = "Login command";
 "Комментарий" = "Comment";
+"Копировать IP" = "Copy IP";
+"Копировать IP:порт" = "Copy IP:port";
 "Копировать nc-команду" = "Copy nc command";
 "Копировать ssh-команду" = "Copy ssh command";
 "Лог может содержать секреты, если они выводятся в терминал." = "Logs may contain secrets if they are printed to the terminal.";
