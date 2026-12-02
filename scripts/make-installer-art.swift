@@ -100,55 +100,60 @@ func renderPNG(width: CGFloat, height: CGFloat, path: String, draw: () -> Void) 
 }
 
 func makeDMGBackground(path: String) {
+    // Light backdrop keeps Finder labels readable in the light system theme;
+    // the label contrast in dark mode is checked separately before shipping.
     let width: CGFloat = 660
     let height: CGFloat = 420
     renderPNG(width: width, height: height, path: path) {
-        NSGradient(colors: [color(0x0A1020), color(0x101A2E)])?.draw(
+        NSGradient(colors: [color(0xFBFCFE), color(0xECF1F8)])?.draw(
             in: NSRect(x: 0, y: 0, width: width, height: height),
             angle: -90
         )
 
         for center in [NSPoint(x: 170, y: 208), NSPoint(x: 490, y: 208)] {
             let glowRect = NSRect(x: center.x - 120, y: center.y - 120, width: 240, height: 240)
-            NSGradient(colors: [color(0x4C7DFF, alpha: 0.18), color(0x4C7DFF, alpha: 0)])?
+            NSGradient(colors: [color(0x4C7DFF, alpha: 0.10), color(0x4C7DFF, alpha: 0)])?
                 .draw(in: NSBezierPath(ovalIn: glowRect), relativeCenterPosition: .zero)
         }
 
-        drawGrid(width: width, height: height, step: 30, alpha: 0.045)
-        drawSlot(center: NSPoint(x: 170, y: 208), size: 154, alpha: 0.32)
-        drawSlot(center: NSPoint(x: 490, y: 208), size: 154, alpha: 0.32)
+        drawGrid(width: width, height: height, step: 30, alpha: 0.05)
+        drawSlot(center: NSPoint(x: 170, y: 208), size: 154, alpha: 0.35)
+        drawSlot(center: NSPoint(x: 490, y: 208), size: 154, alpha: 0.35)
         drawArrow(
             from: NSPoint(x: 275, y: 208),
             to: NSPoint(x: 388, y: 208),
-            color: color(0x7AA2F7, alpha: 0.85)
+            color: color(0x4C7DFF, alpha: 0.85)
         )
+
+        color(0x4C7DFF, alpha: 0.55).setFill()
+        NSRect(x: 0, y: height - 3, width: width, height: 3).fill()
 
         drawText(
             "NimbusTerm",
             at: NSPoint(x: 0, y: 358),
             font: .systemFont(ofSize: 30, weight: .semibold),
-            color: color(0xE8EEFF),
+            color: color(0x17233A),
             centeredIn: width
         )
         drawText(
             "Drag to Applications  ·  Перетащите в Applications",
             at: NSPoint(x: 0, y: 332),
             font: .systemFont(ofSize: 12.5, weight: .regular),
-            color: color(0x9EB0CC),
+            color: color(0x5C6B82),
             centeredIn: width
         )
         drawText(
             "SSH  ·  SFTP  ·  tunnels  ·  X11  ·  RDP/VNC",
             at: NSPoint(x: 0, y: 58),
             font: .systemFont(ofSize: 10.5, weight: .medium),
-            color: color(0x7186A6),
+            color: color(0x7A8AA3),
             centeredIn: width
         )
         drawText(
             "macOS 14+  ·  Apple Silicon",
             at: NSPoint(x: 0, y: 40),
             font: .systemFont(ofSize: 9.5, weight: .regular),
-            color: color(0x53657F),
+            color: color(0x93A1B5),
             centeredIn: width
         )
     }

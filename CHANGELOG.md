@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.3 — 2026-12-02
+
+- Light drag-and-drop DMG backdrop, matching the light PKG installer; the new
+  icon reads on it and Finder labels stay legible in both system themes.
+
 ## 1.1.2 — 2026-12-02
 
 ### Icon
