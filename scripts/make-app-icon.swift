@@ -2,7 +2,7 @@
 import AppKit
 
 // Renders the Icon Composer document used by build-app.sh: one artwork per
-// appearance (default, dark, tinted), the fill is provided by the icon system.
+// appearance (default, dark, clear, tinted), the fill is provided by the icon system.
 
 let output = URL(fileURLWithPath: "build/AppIcon.icon")
 try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
@@ -46,10 +46,11 @@ func render(ink: NSColor, chevron: NSColor, dots: NSColor) -> Data {
 
 let variants: [(String, NSColor, NSColor, NSColor)] = [
     (
+        // Default: white tile, dark ink so it reads on the light fill.
         "light.png",
-        NSColor(srgbRed: 0.93, green: 0.95, blue: 1.0, alpha: 1),
-        NSColor(srgbRed: 0.36, green: 0.55, blue: 1.0, alpha: 1),
-        NSColor(srgbRed: 0.31, green: 0.85, blue: 0.72, alpha: 1)
+        NSColor(srgbRed: 0.11, green: 0.15, blue: 0.27, alpha: 1),
+        NSColor(srgbRed: 0.23, green: 0.44, blue: 0.96, alpha: 1),
+        NSColor(srgbRed: 0.07, green: 0.70, blue: 0.58, alpha: 1)
     ),
     (
         "dark.png",
@@ -58,7 +59,8 @@ let variants: [(String, NSColor, NSColor, NSColor)] = [
         NSColor(srgbRed: 0.40, green: 0.90, blue: 0.78, alpha: 1)
     ),
     (
-        "tinted.png",
+        // "tinted" is Icon Composer's Mono slot: the system renders both Clear and Tinted from it.
+        "mono.png",
         NSColor.white,
         NSColor.white,
         NSColor.white
@@ -70,14 +72,36 @@ for (name, ink, chevron, dots) in variants {
         .write(to: assets.appendingPathComponent(name))
 }
 
+func layer(_ image: String, _ name: String, shownIn appearances: [String?]) -> String {
+    let all: [String?] = [nil, "dark", "tinted"]
+    let specs = all.map { appearance -> String in
+        let hidden = appearances.contains(where: { $0 == appearance }) ? "false" : "true"
+        return appearance.map { "{ \"appearance\" : \"\($0)\", \"value\" : \(hidden) }" } ?? "{ \"value\" : \(hidden) }"
+    }
+    return """
+        {
+          "image-name" : "\(image)",
+          "name" : "\(name)",
+          "position" : { "scale" : 0.74, "translation-in-points" : [0, 0] },
+          "hidden-specializations" : [ \(specs.joined(separator: ", ")) ]
+        }
+    """
+}
+
+let layers = [
+    layer("light.png", "Light artwork", shownIn: [nil]),
+    layer("dark.png", "Dark artwork", shownIn: ["dark"]),
+    layer("mono.png", "Mono artwork", shownIn: ["tinted"])
+].joined(separator: ",\n")
+
 let icon = """
 {
   "fill-specializations" : [
     {
       "value" : {
         "linear-gradient" : [
-          "display-p3:0.04300,0.07100,0.12500,1.00000",
-          "display-p3:0.07100,0.13700,0.24700,1.00000"
+          "display-p3:1.00000,1.00000,1.00000,1.00000",
+          "display-p3:0.88000,0.91500,0.97500,1.00000"
         ]
       }
     },
@@ -85,51 +109,19 @@ let icon = """
       "appearance" : "dark",
       "value" : {
         "linear-gradient" : [
-          "display-p3:0.01600,0.02700,0.05000,1.00000",
-          "display-p3:0.03500,0.07000,0.13000,1.00000"
+          "display-p3:0.04300,0.07100,0.12500,1.00000",
+          "display-p3:0.07100,0.13700,0.24700,1.00000"
         ]
       }
     },
-    {
-      "appearance" : "tinted",
-      "value" : "automatic"
-    }
+    { "appearance" : "tinted", "value" : "automatic" }
   ],
   "groups" : [
     {
       "layers" : [
-        {
-          "image-name" : "light.png",
-          "name" : "Light artwork",
-          "position" : { "scale" : 0.74, "translation-in-points" : [0, 0] },
-          "opacity-specializations" : [
-            { "value" : 1 },
-            { "appearance" : "dark", "value" : 0 },
-            { "appearance" : "tinted", "value" : 0 }
-          ]
-        },
-        {
-          "image-name" : "dark.png",
-          "name" : "Dark artwork",
-          "position" : { "scale" : 0.74, "translation-in-points" : [0, 0] },
-          "opacity-specializations" : [
-            { "value" : 0 },
-            { "appearance" : "dark", "value" : 1 },
-            { "appearance" : "tinted", "value" : 0 }
-          ]
-        },
-        {
-          "image-name" : "tinted.png",
-          "name" : "Tinted artwork",
-          "position" : { "scale" : 0.74, "translation-in-points" : [0, 0] },
-          "opacity-specializations" : [
-            { "value" : 0 },
-            { "appearance" : "dark", "value" : 0 },
-            { "appearance" : "tinted", "value" : 1 }
-          ]
-        }
+\(layers)
       ],
-      "shadow" : { "kind" : "none", "opacity" : 0 },
+      "shadow" : { "kind" : "neutral", "opacity" : 0.35 },
       "translucency" : { "enabled" : true, "value" : 0.35 }
     }
   ],
