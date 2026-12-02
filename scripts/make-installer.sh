@@ -25,9 +25,11 @@ xattr -cr "$DMG_SRC/NimbusTerm.app"
 rm -f "$DMG"
 
 if command -v create-dmg >/dev/null 2>&1; then
+  VOLICON="$APP/Contents/Resources/AppIcon.icns"
+  [ -f "$VOLICON" ] || VOLICON="Resources/NimbusTerm.icns"
   create-dmg \
     --volname "NimbusTerm $VERSION" \
-    --volicon "Resources/NimbusTerm.icns" \
+    --volicon "$VOLICON" \
     --background "$BUILD/dmg-background.png" \
     --window-pos 200 120 \
     --window-size 660 420 \

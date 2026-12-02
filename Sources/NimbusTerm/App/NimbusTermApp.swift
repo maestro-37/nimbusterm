@@ -7,7 +7,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     weak var app: AppModel?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        AppIcon.install()
         let arguments = ProcessInfo.processInfo.arguments
         guard arguments.contains("--self-test") || arguments.contains("--self-test-sftp") || arguments.contains("--self-test-tunnel") else { return }
         Task {
