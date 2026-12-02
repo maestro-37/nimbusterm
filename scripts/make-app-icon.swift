@@ -9,44 +9,34 @@ try? FileManager.default.createDirectory(at: output, withIntermediateDirectories
 let assets = output.appendingPathComponent("Assets", isDirectory: true)
 try? FileManager.default.createDirectory(at: assets, withIntermediateDirectories: true)
 
-func render(ink: NSColor, chevron: NSColor, dots: NSColor, grid: NSColor) -> Data {
+func render(ink: NSColor, chevron: NSColor, dots: NSColor) -> Data {
     let size: CGFloat = 1024
     let image = NSImage(size: NSSize(width: size, height: size))
     image.lockFocus()
     NSColor.clear.setFill()
     NSRect(x: 0, y: 0, width: size, height: size).fill()
 
-    grid.setStroke()
-    for index in 0..<7 {
-        let y = 180 + CGFloat(index) * 105
-        let line = NSBezierPath()
-        line.move(to: NSPoint(x: 130, y: y))
-        line.line(to: NSPoint(x: 894, y: y))
-        line.lineWidth = 2
-        line.stroke()
-    }
-
     chevron.setStroke()
     let path = NSBezierPath()
-    path.move(to: NSPoint(x: 250, y: 620))
+    path.move(to: NSPoint(x: 250, y: 600))
     path.line(to: NSPoint(x: 390, y: 512))
-    path.line(to: NSPoint(x: 250, y: 404))
-    path.lineWidth = 58
+    path.line(to: NSPoint(x: 250, y: 424))
+    path.lineWidth = 64
     path.lineCapStyle = .round
     path.lineJoinStyle = .round
     path.stroke()
 
     ink.setStroke()
     let cursor = NSBezierPath()
-    cursor.move(to: NSPoint(x: 450, y: 396))
-    cursor.line(to: NSPoint(x: 700, y: 396))
-    cursor.lineWidth = 58
+    cursor.move(to: NSPoint(x: 430, y: 424))
+    cursor.line(to: NSPoint(x: 670, y: 424))
+    cursor.lineWidth = 64
     cursor.lineCapStyle = .round
     cursor.stroke()
 
     dots.setFill()
-    for point in [NSPoint(x: 742, y: 690), NSPoint(x: 820, y: 600), NSPoint(x: 742, y: 510)] {
-        NSBezierPath(ovalIn: NSRect(x: point.x - 16, y: point.y - 16, width: 32, height: 32)).fill()
+    for point in [NSPoint(x: 790, y: 600), NSPoint(x: 790, y: 512), NSPoint(x: 790, y: 424)] {
+        NSBezierPath(ovalIn: NSRect(x: point.x - 18, y: point.y - 18, width: 36, height: 36)).fill()
     }
 
     image.unlockFocus()
@@ -54,32 +44,29 @@ func render(ink: NSColor, chevron: NSColor, dots: NSColor, grid: NSColor) -> Dat
     return rep.representation(using: .png, properties: [:])!
 }
 
-let variants: [(String, NSColor, NSColor, NSColor, NSColor)] = [
+let variants: [(String, NSColor, NSColor, NSColor)] = [
     (
         "light.png",
-        NSColor(srgbRed: 0.08, green: 0.13, blue: 0.22, alpha: 1),
-        NSColor(srgbRed: 0.30, green: 0.50, blue: 0.95, alpha: 1),
-        NSColor(srgbRed: 0.10, green: 0.63, blue: 0.55, alpha: 1),
-        NSColor(srgbRed: 0.35, green: 0.45, blue: 0.60, alpha: 0.16)
+        NSColor(srgbRed: 0.93, green: 0.95, blue: 1.0, alpha: 1),
+        NSColor(srgbRed: 0.36, green: 0.55, blue: 1.0, alpha: 1),
+        NSColor(srgbRed: 0.31, green: 0.85, blue: 0.72, alpha: 1)
     ),
     (
         "dark.png",
-        NSColor(srgbRed: 0.92, green: 0.95, blue: 1.0, alpha: 1),
-        NSColor(srgbRed: 0.44, green: 0.64, blue: 1.0, alpha: 1),
-        NSColor(srgbRed: 0.36, green: 0.86, blue: 0.75, alpha: 1),
-        NSColor(srgbRed: 0.55, green: 0.70, blue: 0.95, alpha: 0.18)
+        NSColor.white,
+        NSColor(srgbRed: 0.50, green: 0.66, blue: 1.0, alpha: 1),
+        NSColor(srgbRed: 0.40, green: 0.90, blue: 0.78, alpha: 1)
     ),
     (
         "tinted.png",
         NSColor.white,
         NSColor.white,
-        NSColor.white,
-        NSColor(white: 1, alpha: 0.10)
+        NSColor.white
     )
 ]
 
-for (name, ink, chevron, dots, grid) in variants {
-    try render(ink: ink, chevron: chevron, dots: dots, grid: grid)
+for (name, ink, chevron, dots) in variants {
+    try render(ink: ink, chevron: chevron, dots: dots)
         .write(to: assets.appendingPathComponent(name))
 }
 
@@ -89,8 +76,8 @@ let icon = """
     {
       "value" : {
         "linear-gradient" : [
-          "display-p3:0.98000,0.99000,1.00000,1.00000",
-          "display-p3:0.89000,0.93000,0.98000,1.00000"
+          "display-p3:0.04300,0.07100,0.12500,1.00000",
+          "display-p3:0.07100,0.13700,0.24700,1.00000"
         ]
       }
     },
@@ -98,8 +85,8 @@ let icon = """
       "appearance" : "dark",
       "value" : {
         "linear-gradient" : [
-          "display-p3:0.05000,0.07000,0.12000,1.00000",
-          "display-p3:0.08000,0.14000,0.26000,1.00000"
+          "display-p3:0.01600,0.02700,0.05000,1.00000",
+          "display-p3:0.03500,0.07000,0.13000,1.00000"
         ]
       }
     },
@@ -114,7 +101,7 @@ let icon = """
         {
           "image-name" : "light.png",
           "name" : "Light artwork",
-          "position" : { "scale" : 1, "translation-in-points" : [0, 0] },
+          "position" : { "scale" : 0.74, "translation-in-points" : [0, 0] },
           "opacity-specializations" : [
             { "value" : 1 },
             { "appearance" : "dark", "value" : 0 },
@@ -124,7 +111,7 @@ let icon = """
         {
           "image-name" : "dark.png",
           "name" : "Dark artwork",
-          "position" : { "scale" : 1, "translation-in-points" : [0, 0] },
+          "position" : { "scale" : 0.74, "translation-in-points" : [0, 0] },
           "opacity-specializations" : [
             { "value" : 0 },
             { "appearance" : "dark", "value" : 1 },
@@ -134,7 +121,7 @@ let icon = """
         {
           "image-name" : "tinted.png",
           "name" : "Tinted artwork",
-          "position" : { "scale" : 1, "translation-in-points" : [0, 0] },
+          "position" : { "scale" : 0.74, "translation-in-points" : [0, 0] },
           "opacity-specializations" : [
             { "value" : 0 },
             { "appearance" : "dark", "value" : 0 },
