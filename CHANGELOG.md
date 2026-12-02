@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.2 — 2026-12-02
+
+### Icon
+- Adaptive app icon in the macOS 26+ icon styles: Default (light tile), Dark,
+  Clear and Tinted. The icon is an Icon Composer document compiled into `Assets.car`,
+  so the system picks the right variant for the chosen "Icon & widget style".
+- New mark: output lines with an active prompt.
+- README and landing page use the new icon.
+
+### Installer
+- PKG background is light: macOS Installer draws its welcome text and step list in
+  the label colour, and on the old dark backdrop it was unreadable.
+
 ## 1.1.1 — 2026-12-01
 
 ### Sessions

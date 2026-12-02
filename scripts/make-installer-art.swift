@@ -155,48 +155,35 @@ func makeDMGBackground(path: String) {
 }
 
 func makePKGBackground(path: String) {
+    // Installer draws its welcome text and step list in the system label colour,
+    // so the backdrop has to stay light or the text disappears.
     let width: CGFloat = 620
     let height: CGFloat = 418
     renderPNG(width: width, height: height, path: path) {
-        NSGradient(colors: [color(0x0A1020), color(0x121C30)])?.draw(
+        NSGradient(colors: [color(0xFBFCFE), color(0xECF1F8)])?.draw(
             in: NSRect(x: 0, y: 0, width: width, height: height),
             angle: -90
         )
-        drawGrid(width: width, height: height, step: 28, alpha: 0.035)
+        drawGrid(width: width, height: height, step: 28, alpha: 0.05)
 
-        let glowRect = NSRect(x: width - 330, y: -40, width: 420, height: 420)
-        NSGradient(colors: [color(0x4C7DFF, alpha: 0.16), color(0x4C7DFF, alpha: 0)])?
+        let glowRect = NSRect(x: width - 300, y: height - 190, width: 380, height: 380)
+        NSGradient(colors: [color(0x4C7DFF, alpha: 0.10), color(0x4C7DFF, alpha: 0)])?
             .draw(in: NSBezierPath(ovalIn: glowRect), relativeCenterPosition: .zero)
 
-        let chevron = NSBezierPath()
-        chevron.move(to: NSPoint(x: width - 210, y: 300))
-        chevron.line(to: NSPoint(x: width - 150, y: 245))
-        chevron.line(to: NSPoint(x: width - 210, y: 190))
-        chevron.lineWidth = 26
-        chevron.lineCapStyle = .round
-        chevron.lineJoinStyle = .round
-        color(0x7AA2F7, alpha: 0.10).setStroke()
-        chevron.stroke()
-
-        let cursor = NSBezierPath()
-        cursor.move(to: NSPoint(x: width - 130, y: 190))
-        cursor.line(to: NSPoint(x: width - 40, y: 190))
-        cursor.lineWidth = 26
-        cursor.lineCapStyle = .round
-        color(0x7AA2F7, alpha: 0.10).setStroke()
-        cursor.stroke()
+        color(0x4C7DFF, alpha: 0.55).setFill()
+        NSRect(x: 0, y: height - 3, width: width, height: 3).fill()
 
         drawText(
             "NimbusTerm",
             at: NSPoint(x: 28, y: 24),
             font: .systemFont(ofSize: 18, weight: .semibold),
-            color: color(0x8FA6C9, alpha: 0.85)
+            color: color(0x17233A)
         )
         drawText(
             "нативный терминальный workspace",
             at: NSPoint(x: 28, y: 10),
             font: .systemFont(ofSize: 9.5, weight: .regular),
-            color: color(0x5E7392, alpha: 0.9)
+            color: color(0x6A788C)
         )
     }
 }

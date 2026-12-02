@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-VERSION="${VERSION:-1.1.1}"
+VERSION="${VERSION:-1.1.2}"
 APP="dist/NimbusTerm.app"
 BUILD="build/installer"
 DMG="dist/NimbusTerm-$VERSION.dmg"
