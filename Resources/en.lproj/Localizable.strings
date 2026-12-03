@@ -22,6 +22,7 @@
 "SSH-сессия" = "SSH session";
 "SSH-туннели" = "SSH tunnels";
 "Scrollback, строк" = "Scrollback, lines";
+"Shell-интеграция (OSC 7)" = "Shell integration (OSC 7)";
 "Touch ID спрашивается один раз за запуск перед чтением паролей." = "Touch ID is requested once per launch before passwords are read.";
 "VNC: открыто в Screen Sharing" = "VNC: opened in Screen Sharing";
 "XQuartz не установлен — X11-приложения не смогут открыться. Установите XQuartz." = "XQuartz is not installed — X11 apps cannot open. Install XQuartz.";
@@ -131,6 +132,7 @@
 "Локальный терминал" = "Local terminal";
 "Локальный терминал (⌘T)" = "Local terminal (⌘T)";
 "Макросы и команды, которые можно отправить в терминал." = "Macros and commands to send to the terminal.";
+"Меню панели → Shell-интеграция (OSC 7)" = "Pane menu → Shell integration (OSC 7)";
 "Мониторинг %@: %@" = "Monitoring %@: %@";
 "Мониторинг CPU/RAM/диска" = "CPU/RAM/disk monitoring";
 "На сервере уже есть: %@. Перезаписать?" = "Already exists on server: %@. Overwrite?";
@@ -271,6 +273,7 @@
 "Системная" = "System";
 "Системный" = "System";
 "Скачать на Mac" = "Download to Mac";
+"Скопировано: добавьте в ~/.zshrc или ~/.bashrc и перезапустите shell" = "Copied: add it to ~/.zshrc or ~/.bashrc and restart the shell";
 "Скопировать публичный" = "Copy public key";
 "Следовать" = "Follow";
 "Сниппеты" = "Snippets";
@@ -333,6 +336,7 @@
 "вкладок: %lld" = "tabs: %lld";
 "во все панели" = "to all panes";
 "готово" = "done";
+"нужна shell-интеграция" = "shell integration needed";
 "отменено" = "cancelled";
 "ошибка" = "error";
 "установлен" = "installed";

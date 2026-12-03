@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.1 — 2026-12-03
+
+### Follow fixes
+- The pane menu now really has **Shell integration (OSC 7)** with zsh and bash
+  snippets; copy it, add it to the server's shell config and reconnect.
+- The SFTP panel is now driven by a view that observes the terminal controller,
+  so directory updates actually reach Follow (nested observables were not tracked).
+- When Follow is enabled but no directory has arrived yet, the panel shows
+  "shell integration needed" with a hint where to find it.
+
 ## 1.2.0 — 2026-12-03
 
 ### Terminal and files together

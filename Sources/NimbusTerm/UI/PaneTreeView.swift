@@ -99,6 +99,10 @@ struct TerminalPaneView: View {
                         tab.toggleSFTPPanel()
                     }
                     .disabled(!tab.canShowSFTPPanel(leafID: leafID))
+                    Menu("Shell-интеграция (OSC 7)") {
+                        Button("zsh") { copyShellIntegration(zsh: true) }
+                        Button("bash") { copyShellIntegration(zsh: false) }
+                    }
                     Divider()
                     Button("Перезапустить") { controller.restart() }
                         .disabled(controller.isRunning)
@@ -144,6 +148,24 @@ struct TerminalPaneView: View {
         .onDrop(of: [.fileURL], isTargeted: $fileDropTargeted) { providers in
             handleFileDrop(providers)
         }
+    }
+
+    private func copyShellIntegration(zsh: Bool) {
+        let snippet: String
+        if zsh {
+            snippet = """
+            __nimbus_cwd() { printf '\\033]7;file://%s%s\\a' "${HOST:-localhost}" "$PWD"; }
+            precmd_functions+=(__nimbus_cwd)
+            """
+        } else {
+            snippet = """
+            __nimbus_cwd() { printf '\\033]7;file://%s%s\\a' "${HOSTNAME:-localhost}" "$PWD"; }
+            PROMPT_COMMAND="__nimbus_cwd${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+            """
+        }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(snippet, forType: .string)
+        app.statusMessage = L10n.t("Скопировано: добавьте в ~/.zshrc или ~/.bashrc и перезапустите shell")
     }
 
     private func handleFileDrop(_ providers: [NSItemProvider]) -> Bool {

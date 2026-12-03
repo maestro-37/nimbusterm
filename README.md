@@ -30,7 +30,7 @@ NimbusTerm is a native macOS SSH/SFTP terminal and a lightweight alternative to 
 
 The application code was written from scratch. The only thing it takes from MobaXterm is the **session file format**, so you can import your existing sessions. No MobaXterm code, assets or icons are used.
 
-> **Status:** v1.2.0, usable every day. See [Limitations](#-limitations) for what is intentionally out of scope.
+> **Status:** v1.2.1, usable every day. See [Limitations](#-limitations) for what is intentionally out of scope.
 
 ## ✨ Features
 
@@ -83,7 +83,7 @@ The application code was written from scratch. The only thing it takes from Moba
 
 ### DMG (recommended)
 
-1. Download `NimbusTerm-1.2.0.dmg` from [**Releases**](https://github.com/maestro-37/nimbusterm/releases/latest).
+1. Download `NimbusTerm-1.2.1.dmg` from [**Releases**](https://github.com/maestro-37/nimbusterm/releases/latest).
 2. Open the image and drag **NimbusTerm** into **Applications**.
 3. Launch it.
 

@@ -34,6 +34,7 @@ final class SFTPBrowserModel: ObservableObject {
     @Published var selectedLocal: Set<String> = []
     @Published var selectedRemote: Set<String> = []
     @Published var followEnabled = false
+    @Published var terminalCwd: String?
     private var followPauseUntil = Date()
     @Published var isConnecting = false
     @Published var error: String?

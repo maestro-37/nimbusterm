@@ -182,6 +182,26 @@ struct MainWindow: View {
 
 }
 
+/// TerminalController is a nested observable, so the panel needs a view that
+/// observes it to receive OSC 7 directory updates.
+struct FollowObserver: View {
+    @ObservedObject var controller: TerminalController
+    let model: SFTPBrowserModel
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .onAppear {
+                model.terminalCwd = controller.remoteCwd
+                model.followTerminal(controller.remoteCwd)
+            }
+            .onChange(of: controller.remoteCwd) { _, value in
+                model.terminalCwd = value
+                model.followTerminal(value)
+            }
+    }
+}
+
 struct TabContentView: View {
     @EnvironmentObject private var app: AppModel
 
@@ -193,12 +213,13 @@ struct TabContentView: View {
                     PaneTreeView(tab: tab, node: tab.root)
                         .id(tab.id)
                     if tab.sftpPanelVisible, let model = tab.embeddedSFTPModel(for: tab.activeLeafID) {
-                        SFTPBrowserView(
-                            model: model,
-                            embedded: true,
-                            followPath: tab.activeController?.remoteCwd
-                        )
-                        .frame(minWidth: 320, idealWidth: 430, maxWidth: 900)
+                        SFTPBrowserView(model: model, embedded: true)
+                            .frame(minWidth: 320, idealWidth: 430, maxWidth: 900)
+                            .background {
+                                if let controller = tab.activeController {
+                                    FollowObserver(controller: controller, model: model)
+                                }
+                            }
                     }
                 }
             case .sftp:

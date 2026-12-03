@@ -6,7 +6,6 @@ struct SFTPBrowserView: View {
     @EnvironmentObject private var app: AppModel
     @ObservedObject var model: SFTPBrowserModel
     var embedded = false
-    var followPath: String?
     @LocalState private var showNewRemoteFolder = false
     @LocalState private var showNewLocalFolder = false
     @LocalState private var folderName = ""
@@ -19,10 +18,9 @@ struct SFTPBrowserView: View {
     @LocalState private var confirmReload = false
     @LocalState private var confirmCloseEditor = false
 
-    init(model: SFTPBrowserModel, embedded: Bool = false, followPath: String? = nil) {
+    init(model: SFTPBrowserModel, embedded: Bool = false) {
         self.model = model
         self.embedded = embedded
-        self.followPath = followPath
     }
 
     var body: some View {
@@ -57,10 +55,6 @@ struct SFTPBrowserView: View {
             }
         }
         .task { model.configure(app: app) }
-        .onChange(of: followPath) { _, value in
-            guard embedded else { return }
-            model.followTerminal(value)
-        }
         .alert("Новая папка (локально)", isPresented: $showNewLocalFolder) {
             TextField("Имя", text: $folderName)
             Button("Создать") { model.makeLocalDirectory(name: folderName) }
@@ -196,6 +190,12 @@ struct SFTPBrowserView: View {
                 }
                 .toggleStyle(.button)
                 .help("Переходить в каталог терминала")
+                if model.followEnabled, model.terminalCwd == nil {
+                    Text("нужна shell-интеграция")
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .help("Меню панели → Shell-интеграция (OSC 7)")
+                }
             }
 
             Button {
