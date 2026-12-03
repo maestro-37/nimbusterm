@@ -2,6 +2,7 @@
 
 "%@ будет удалена вместе с сохранённым паролем." = "%@ will be deleted along with its saved password.";
 "%@ будет удалена вместе с сохранённым паролем. Это действие нельзя отменить." = "%@ will be deleted along with its saved password. This cannot be undone.";
+"%@ уже есть на сервере" = "%@ already exists on the server";
 "%lld объектов" = "%lld items";
 "). Сохранение остановлено, чтобы не потерять данные. Нажмите «Разрешить сохранение», когда будете готовы." = "). Saving is paused so data is not lost. Press “Allow Saving” when ready.";
 ", дублей: %lld" = ", duplicates: %lld";
@@ -15,6 +16,7 @@
 "Passphrase для выбранного ключа. Хранится в Keychain; пустое поле сохраняет текущий секрет." = "Passphrase for the selected key. Stored in Keychain; an empty field keeps the current secret.";
 "RDP: открыто во внешнем клиенте" = "RDP: opened in the external client";
 "SFTP для текущей сессии" = "SFTP for current session";
+"SFTP-панель" = "SFTP panel";
 "SSH · SFTP · туннели · X11 · RDP/VNC" = "SSH · SFTP · tunnels · X11 · RDP/VNC";
 "SSH-ключи" = "SSH keys";
 "SSH-сессия" = "SSH session";
@@ -77,7 +79,9 @@
 "Завершить NimbusTerm?" = "Quit NimbusTerm?";
 "Загружена резервная копия" = "Backup restored";
 "Загружено на сервер: %@" = "Uploaded to server: %@";
+"Загружено файлов: %d" = "Uploaded files: %d";
 "Загрузить на сервер" = "Upload to server";
+"Загрузка %@…" = "Uploading %@…";
 "Загрузка…" = "Loading…";
 "Закрыть" = "Close";
 "Закрыть без сохранения" = "Close without saving";
@@ -111,6 +115,7 @@
 "Ключи берутся из ssh-agent, пароль не запрашивается." = "Keys come from ssh-agent; no password is requested.";
 "Ключи…" = "Keys…";
 "Команда" = "Command";
+"Команда завершилась: %@" = "Command finished: %@";
 "Команда при входе" = "Login command";
 "Комментарий" = "Comment";
 "Копировать IP" = "Copy IP";
@@ -142,6 +147,7 @@
 "Не найден клиент VNC. Системный Screen Sharing должен поддерживать vnc://" = "VNC client not found. The system Screen Sharing app should support vnc://";
 "Не удалось записать лог: %@" = "Could not write log: %@";
 "Не удалось запустить процесс: %@" = "Could not start process: %@";
+"Не удалось определить каталог на сервере" = "Could not resolve the remote directory";
 "Не удалось открыть .rdp-файл" = "Could not open the .rdp file";
 "Не удалось отложить повреждённый library.json. Скопируйте его вручную из папки Application Support/NimbusTerm, затем перезапустите приложение." = "Could not move the damaged library.json aside. Copy it manually from Application Support/NimbusTerm and relaunch.";
 "Не удалось прочитать %@" = "Could not read %@";
@@ -201,6 +207,7 @@
 "Перезагрузить без сохранения" = "Reload without saving";
 "Перезагрузить файл?" = "Reload file?";
 "Перезаписать" = "Overwrite";
+"Перезаписать файл?" = "Overwrite the file?";
 "Перезаписать файлы?" = "Overwrite files?";
 "Перезапустить" = "Restart";
 "Перезапустить сейчас" = "Restart now";
@@ -211,6 +218,7 @@
 "Переподключить" = "Reconnect";
 "Переподключиться к серверу (Touch ID при необходимости)" = "Reconnect to the server (Touch ID if needed)";
 "Перетащите, чтобы изменить порядок; на панель терминала — чтобы разделить" = "Drag to reorder; drop on a terminal pane to split";
+"Переходить в каталог терминала" = "Follow the terminal directory";
 "Писать лог сессии" = "Write session log";
 "Писать логи всех сессий" = "Log all sessions";
 "По одной на строку: KEY=VALUE. Передаются через SetEnv." = "One per line: KEY=VALUE. Passed via SetEnv.";
@@ -264,6 +272,7 @@
 "Системный" = "System";
 "Скачать на Mac" = "Download to Mac";
 "Скопировать публичный" = "Copy public key";
+"Следовать" = "Follow";
 "Сниппеты" = "Snippets";
 "Сниппеты…" = "Snippets…";
 "Соединение закрыто" = "Connection closed";

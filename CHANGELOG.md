@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.2.0 — 2026-12-03
+
+### Terminal and files together
+- **SFTP side panel inside a terminal tab** (`⌥⌘F`, pane menu): bound to the active
+  pane's session, no separate tab needed.
+- **Follow the terminal**: with shell integration (OSC 7) the panel moves to the
+  shell's current directory. Copy the zsh/bash snippet from the pane menu.
+- Manual navigation pauses follow for 10 seconds, so browsing does not get yanked.
+
+### Drop files
+- Drag files from Finder onto a terminal pane: they are uploaded to the remote cwd
+  over SFTP and the remote path is pasted into the shell. Local shells get the path.
+
+### Notifications
+- A command that runs longer than 10 seconds in an inactive tab finishes with a
+  system notification and an orange dot on the tab. The bell also triggers it.
+
 ## 1.1.3 — 2026-12-02
 
 - Light drag-and-drop DMG backdrop, matching the light PKG installer; the new

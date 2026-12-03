@@ -46,6 +46,7 @@ struct TerminalPaneView: View {
     let leafID: UUID
 
     @LocalState private var dropTargeted = false
+    @LocalState private var fileDropTargeted = false
 
     private var isActive: Bool { tab.activeLeafID == leafID }
 
@@ -93,6 +94,11 @@ struct TerminalPaneView: View {
                         tab.activeLeafID = leafID
                         tab.splitIntoQuad()
                     }
+                    Button("SFTP-панель") {
+                        tab.activeLeafID = leafID
+                        tab.toggleSFTPPanel()
+                    }
+                    .disabled(!tab.canShowSFTPPanel(leafID: leafID))
                     Divider()
                     Button("Перезапустить") { controller.restart() }
                         .disabled(controller.isRunning)
@@ -123,9 +129,9 @@ struct TerminalPaneView: View {
         .overlay(
             Rectangle()
                 .strokeBorder(
-                    dropTargeted ? Color.orange.opacity(0.9)
+                    (dropTargeted || fileDropTargeted) ? Color.orange.opacity(0.9)
                         : (isActive ? Color.accentColor.opacity(0.75) : Color.clear),
-                    lineWidth: dropTargeted ? 2 : 1
+                    lineWidth: (dropTargeted || fileDropTargeted) ? 2 : 1
                 )
                 .allowsHitTesting(false)
         )
@@ -135,6 +141,80 @@ struct TerminalPaneView: View {
             app.draggingTabID = nil
             return true
         }
+        .onDrop(of: [.fileURL], isTargeted: $fileDropTargeted) { providers in
+            handleFileDrop(providers)
+        }
+    }
+
+    private func handleFileDrop(_ providers: [NSItemProvider]) -> Bool {
+        guard !providers.isEmpty else { return false }
+        Task { @MainActor in
+            var urls: [URL] = []
+            for provider in providers {
+                if let url = await loadFileURL(provider) { urls.append(url) }
+            }
+            await deliver(urls)
+        }
+        return true
+    }
+
+    private func loadFileURL(_ provider: NSItemProvider) async -> URL? {
+        await withCheckedContinuation { continuation in
+            provider.loadObject(ofClass: NSURL.self) { object, _ in
+                continuation.resume(returning: object as? URL)
+            }
+        }
+    }
+
+    /// Local shell gets the paths pasted; SSH/SFTP uploads the files to the terminal's cwd.
+    private func deliver(_ urls: [URL]) async {
+        guard !urls.isEmpty else { return }
+        let session = controller.session
+        guard session.protocolKind == .ssh || session.protocolKind == .sftp else {
+            controller.sendText(urls.map(\.path).joined(separator: " ") + " ")
+            return
+        }
+        let client = SFTPClient(
+            session: session,
+            secret: app.secret(for: session),
+            helperURL: app.helperURL,
+            extraOptions: app.library.settings.sshExtraOptions
+        )
+        var directory = controller.remoteCwd
+        if directory == nil, let model = tab.embeddedSFTPModel(for: leafID), !model.remotePath.isEmpty {
+            directory = model.remotePath
+        }
+        if directory == nil, case .success(let (home, _)) = await client.home() {
+            directory = home
+        }
+        guard let directory else {
+            app.statusMessage = L10n.t("Не удалось определить каталог на сервере")
+            return
+        }
+        var pasted: [String] = []
+        for url in urls {
+            let remote = SFTPListing.join(base: directory, name: url.lastPathComponent)
+            if await client.remoteEntry(remote) != nil, !confirmOverwrite(url.lastPathComponent) { continue }
+            app.statusMessage = L10n.f("Загрузка %@…", url.lastPathComponent)
+            switch await client.upload(local: url.path, remote: remote) {
+            case .success:
+                pasted.append(remote)
+            case .failure(let error):
+                app.statusMessage = error.message
+            }
+        }
+        guard !pasted.isEmpty else { return }
+        controller.sendText(pasted.joined(separator: " ") + " ")
+        app.statusMessage = L10n.f("Загружено файлов: %d", pasted.count)
+    }
+
+    private func confirmOverwrite(_ name: String) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = L10n.f("%@ уже есть на сервере", name)
+        alert.informativeText = L10n.t("Перезаписать файл?")
+        alert.addButton(withTitle: L10n.t("Перезаписать"))
+        alert.addButton(withTitle: L10n.t("Отмена"))
+        return alert.runModal() == .alertFirstButtonReturn
     }
 
     private var pendingOverlay: some View {

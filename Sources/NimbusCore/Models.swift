@@ -402,11 +402,25 @@ public struct SavedTab: Codable, Equatable, Sendable {
     public var root: SavedPane
     public var title: String
     public var sftpSessionID: UUID?
+    public var sftpVisible: Bool
 
-    public init(root: SavedPane, title: String, sftpSessionID: UUID? = nil) {
+    private enum CodingKeys: String, CodingKey {
+        case root, title, sftpSessionID, sftpVisible
+    }
+
+    public init(root: SavedPane, title: String, sftpSessionID: UUID? = nil, sftpVisible: Bool = false) {
         self.root = root
         self.title = title
         self.sftpSessionID = sftpSessionID
+        self.sftpVisible = sftpVisible
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        root = try c.decode(SavedPane.self, forKey: .root)
+        title = try c.decode(String.self, forKey: .title)
+        sftpSessionID = try c.decodeIfPresent(UUID.self, forKey: .sftpSessionID)
+        sftpVisible = try c.decodeIfPresent(Bool.self, forKey: .sftpVisible) ?? false
     }
 }
 

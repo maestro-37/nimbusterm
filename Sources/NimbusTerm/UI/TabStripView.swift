@@ -77,6 +77,11 @@ struct TabItemView: View {
                     .font(.system(size: 12, weight: isActive ? .semibold : .regular))
                     .lineLimit(1)
                     .frame(maxWidth: 180, alignment: .leading)
+                if tab.attention {
+                    Circle()
+                        .fill(Color.orange)
+                        .frame(width: 6, height: 6)
+                }
                 Spacer(minLength: 18)
             }
             .padding(.horizontal, 9)

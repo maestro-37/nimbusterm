@@ -189,8 +189,18 @@ struct TabContentView: View {
         if let tab = app.activeTab {
             switch tab.kind {
             case .terminals:
-                PaneTreeView(tab: tab, node: tab.root)
-                    .id(tab.id)
+                HSplitView {
+                    PaneTreeView(tab: tab, node: tab.root)
+                        .id(tab.id)
+                    if tab.sftpPanelVisible, let model = tab.embeddedSFTPModel(for: tab.activeLeafID) {
+                        SFTPBrowserView(
+                            model: model,
+                            embedded: true,
+                            followPath: tab.activeController?.remoteCwd
+                        )
+                        .frame(minWidth: 320, idealWidth: 430, maxWidth: 900)
+                    }
+                }
             case .sftp:
                 if let model = tab.sftpModel {
                     SFTPBrowserView(model: model)

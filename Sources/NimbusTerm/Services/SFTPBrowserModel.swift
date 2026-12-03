@@ -33,6 +33,8 @@ final class SFTPBrowserModel: ObservableObject {
     @Published var remoteEntries: [SFTPEntry] = []
     @Published var selectedLocal: Set<String> = []
     @Published var selectedRemote: Set<String> = []
+    @Published var followEnabled = false
+    private var followPauseUntil = Date()
     @Published var isConnecting = false
     @Published var error: String?
     @Published var needsPassword = false
@@ -176,6 +178,17 @@ final class SFTPBrowserModel: ObservableObject {
     }
 
     func goRemote(_ path: String) {
+        // Manual navigation wins for ten seconds so follow does not yank the list away.
+        followPauseUntil = Date().addingTimeInterval(10)
+        remotePath = path
+        selectedRemote = []
+        loadRemote()
+    }
+
+    /// Navigate to the directory reported by the terminal (OSC 7).
+    func followTerminal(_ path: String?) {
+        guard followEnabled, let path, path.hasPrefix("/"), path.count <= 4096,
+              path != remotePath, Date() >= followPauseUntil else { return }
         remotePath = path
         selectedRemote = []
         loadRemote()

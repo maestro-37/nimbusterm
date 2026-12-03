@@ -19,6 +19,10 @@ final class WorkspaceTab: Identifiable, ObservableObject {
     @Published private(set) var controllers: [UUID: TerminalController] = [:]
     @Published private(set) var leafSessions: [UUID: Session] = [:]
     private(set) var sftpModel: SFTPBrowserModel?
+    @Published var sftpPanelVisible = false
+    @Published var attention = false
+    private var embeddedSFTPModels: [UUID: SFTPBrowserModel] = [:]
+    var isActiveProvider: (() -> Bool)?
     private var defaultTitle: String
     private var leafTrust: [UUID: Bool] = [:]
 
@@ -145,6 +149,13 @@ final class WorkspaceTab: Identifiable, ObservableObject {
         controller.onFocus = { [weak self] in
             self?.activeLeafID = leafID
         }
+        controller.onAttention = { [weak self] in
+            guard let self else { return }
+            self.attention = true
+            if self.isActiveProvider?() != true {
+                Notifier.commandFinished(tab: self.title)
+            }
+        }
     }
 
     /// Removes a pane from this tab without stopping its process.
@@ -178,6 +189,29 @@ final class WorkspaceTab: Identifiable, ObservableObject {
     }
 
     /// One screen, four panes: split across, then split each half down.
+    /// SFTP side panel is available for SSH/SFTP panes and follows the active pane.
+    func canShowSFTPPanel(leafID: UUID? = nil) -> Bool {
+        guard case .terminals = kind else { return false }
+        guard let session = leafSessions[leafID ?? activeLeafID] else { return false }
+        return session.protocolKind == .ssh || session.protocolKind == .sftp
+    }
+
+    func embeddedSFTPModel(for leafID: UUID) -> SFTPBrowserModel? {
+        guard canShowSFTPPanel(leafID: leafID) else { return nil }
+        if let model = embeddedSFTPModels[leafID] { return model }
+        guard let session = leafSessions[leafID] else { return nil }
+        let model = SFTPBrowserModel(session: session)
+        embeddedSFTPModels[leafID] = model
+        return model
+    }
+
+    func toggleSFTPPanel() {
+        guard canShowSFTPPanel() else { return }
+        if !sftpPanelVisible { _ = embeddedSFTPModel(for: activeLeafID) }
+        sftpPanelVisible.toggle()
+        onChange?()
+    }
+
     func splitIntoQuad() {
         guard case .terminals = kind else { return }
         let first = activeLeafID
@@ -221,6 +255,7 @@ final class WorkspaceTab: Identifiable, ObservableObject {
             onEmpty?()
             return
         }
+        embeddedSFTPModels.removeValue(forKey: leafID)?.shutdown()
         controllers[leafID]?.stop()
         controllers.removeValue(forKey: leafID)
         leafSessions.removeValue(forKey: leafID)
@@ -273,6 +308,8 @@ final class WorkspaceTab: Identifiable, ObservableObject {
             }
         }
         sftpModel?.shutdown()
+        for model in embeddedSFTPModels.values { model.shutdown() }
+        embeddedSFTPModels.removeAll()
     }
 
     func savedTab(libraryIDs: Set<UUID>) -> SavedTab? {
@@ -294,7 +331,7 @@ final class WorkspaceTab: Identifiable, ObservableObject {
                     return .split(axis: axis, first: saved(first), second: saved(second))
                 }
             }
-            return SavedTab(root: saved(root), title: title)
+            return SavedTab(root: saved(root), title: title, sftpVisible: sftpPanelVisible)
         }
     }
 }

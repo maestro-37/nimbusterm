@@ -23,7 +23,12 @@ final class AppModel: ObservableObject {
         }
     }
     @Published var tabs: [WorkspaceTab] = []
-    @Published var activeTabID: UUID?
+    @Published var activeTabID: UUID? {
+        didSet {
+            guard let id = activeTabID else { return }
+            tabs.first(where: { $0.id == id })?.attention = false
+        }
+    }
     @Published var draggingTabID: UUID?
     @Published var selectedID: UUID?
     @Published var showSessionEditor = false
@@ -292,6 +297,7 @@ final class AppModel: ObservableObject {
         tab.onChange = { [weak self] in self?.handleTabChange() }
         tab.trustProvider = { [weak self] session in self?.isHostTrusted(session) ?? false }
         tab.secretProvider = { [weak self] session in self?.secret(for: session) }
+        tab.isActiveProvider = { [weak self, weak tab] in self?.activeTabID == tab?.id }
         tabs.append(tab)
         activeTabID = tab.id
         schedulePersist()
@@ -329,6 +335,11 @@ final class AppModel: ObservableObject {
 
     func splitActive(axis: SplitAxis) {
         activeTab?.split(axis: axis)
+        schedulePersist()
+    }
+
+    func toggleSFTPPanel() {
+        activeTab?.toggleSFTPPanel()
         schedulePersist()
     }
 
@@ -737,7 +748,7 @@ final class AppModel: ObservableObject {
                 }
             }
             let tree = build(savedTab.root)
-            restored.append(WorkspaceTab(
+            let restoredTab = WorkspaceTab(
                 tree: tree,
                 sessions: leafSessions,
                 settings: library.settings,
@@ -745,7 +756,9 @@ final class AppModel: ObservableObject {
                 extraOptions: library.settings.sshExtraOptions,
                 title: savedTab.title,
                 trustedProvider: { [weak self] session in self?.isHostTrusted(session) ?? false }
-            ))
+            )
+            restoredTab.sftpPanelVisible = savedTab.sftpVisible
+            restored.append(restoredTab)
         }
         for tab in restored {
             tab.onEmpty = { [weak self, weak tab] in
@@ -755,6 +768,7 @@ final class AppModel: ObservableObject {
             tab.onChange = { [weak self] in self?.handleTabChange() }
             tab.trustProvider = { [weak self] session in self?.isHostTrusted(session) ?? false }
             tab.secretProvider = { [weak self] session in self?.secret(for: session) }
+            tab.isActiveProvider = { [weak self, weak tab] in self?.activeTabID == tab?.id }
         }
         tabs = restored
         activeTabID = restored.first?.id

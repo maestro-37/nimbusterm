@@ -123,6 +123,9 @@ struct AppCommands: Commands {
             Button("SFTP для текущей сессии") { app.openSFTPForActive() }
                 .keyboardShortcut("f", modifiers: [.command, .shift])
                 .disabled(app.activeController == nil)
+            Button("SFTP-панель") { app.toggleSFTPPanel() }
+                .keyboardShortcut("f", modifiers: [.command, .option])
+                .disabled(!(app.activeTab?.canShowSFTPPanel() ?? false))
             Button("Логирование сессии: вкл/выкл") {
                 app.activeController?.toggleLogging()
             }

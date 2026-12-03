@@ -32,6 +32,8 @@ final class TerminalController: NSObject, ObservableObject, LocalProcessTerminal
     @Published private(set) var exitCode: Int32?
     @Published private(set) var warning: String?
     @Published private(set) var isLogging = false
+    /// Current directory reported by the shell through OSC 7, when shell integration is on.
+    @Published private(set) var remoteCwd: String?
 
     var autoStart = true
     var hostTrusted: Bool
@@ -42,6 +44,8 @@ final class TerminalController: NSObject, ObservableObject, LocalProcessTerminal
     var onTerminated: (() -> Void)?
     var onStateChange: (() -> Void)?
     var onFocus: (() -> Void)?
+    /// Fired when a long command goes quiet (likely finished) or the shell rings the bell.
+    var onAttention: (() -> Void)?
 
     private var askpass: AskpassContext?
     private var logDirectory: URL?
@@ -49,6 +53,9 @@ final class TerminalController: NSObject, ObservableObject, LocalProcessTerminal
     private var logStartDate = Date()
     private var helperURL: URL
     private var settings: AppSettings
+    private var lastOutputAt = Date()
+    private var busySince: Date?
+    private var idleTimer: Timer?
 
     init(session: Session, settings: AppSettings, helperURL: URL, hostTrusted: Bool = false) {
         self.session = session
@@ -68,6 +75,9 @@ final class TerminalController: NSObject, ObservableObject, LocalProcessTerminal
         view.willSend = { [weak self] data in self?.onInput?(data) }
         view.onFocus = { [weak self] in self?.onFocus?() }
         apply(settings: settings)
+        idleTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in
+            Task { @MainActor in self?.checkIdle() }
+        }
     }
 
     func apply(settings: AppSettings) {
@@ -157,6 +167,20 @@ final class TerminalController: NSObject, ObservableObject, LocalProcessTerminal
     func stop() {
         view.terminate()
         cleanupSecrets()
+        idleTimer?.invalidate()
+        idleTimer = nil
+    }
+
+    func sendText(_ text: String) {
+        send(ArraySlice(Array(text.utf8)))
+    }
+
+    private func checkIdle() {
+        guard let started = busySince else { return }
+        guard Date().timeIntervalSince(lastOutputAt) > 1.5 else { return }
+        let duration = Date().timeIntervalSince(started)
+        busySince = nil
+        if duration >= 10, isRunning { onAttention?() }
     }
 
     func flushLogs() {
@@ -263,13 +287,35 @@ final class TerminalController: NSObject, ObservableObject, LocalProcessTerminal
 
     func sizeChanged(source: LocalProcessTerminalView, newCols: Int, newRows: Int) {}
 
+    func rangeChanged(source: TerminalView, startY: Int, endY: Int) {
+        lastOutputAt = Date()
+        if busySince == nil { busySince = Date() }
+    }
+
+    func bell(source: TerminalView) {
+        onAttention?()
+    }
+
     func setTerminalTitle(source: LocalProcessTerminalView, title: String) {
         guard !title.isEmpty else { return }
         self.title = title
         onTitle?(title)
     }
 
-    func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
+    func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {
+        guard let directory, !directory.isEmpty else { return }
+        let path: String?
+        if directory.hasPrefix("file://") {
+            path = URL(string: directory)?.path
+        } else if directory.hasPrefix("/") {
+            path = directory
+        } else {
+            path = nil
+        }
+        guard let path, path.hasPrefix("/"), path.count <= 4096,
+              !path.unicodeScalars.contains(where: { $0.value < 0x20 }) else { return }
+        if remoteCwd != path { remoteCwd = path }
+    }
 
     func processTerminated(source: TerminalView, exitCode: Int32?) {
         isRunning = false

@@ -30,7 +30,7 @@ NimbusTerm is a native macOS SSH/SFTP terminal and a lightweight alternative to 
 
 The application code was written from scratch. The only thing it takes from MobaXterm is the **session file format**, so you can import your existing sessions. No MobaXterm code, assets or icons are used.
 
-> **Status:** v1.1.3, usable every day. See [Limitations](#-limitations) for what is intentionally out of scope.
+> **Status:** v1.2.0, usable every day. See [Limitations](#-limitations) for what is intentionally out of scope.
 
 ## ✨ Features
 
@@ -59,10 +59,15 @@ The application code was written from scratch. The only thing it takes from Moba
 - Key manager: lists `~/.ssh`, generates ed25519 keys (passphrase via PTY), copies the public key, runs `ssh-copy-id` from the app.
 
 ### SFTP
+- **Side panel inside a terminal tab** (`⌥⌘F`): bound to the active pane's session.
+  With **Follow** on, it tracks the shell's current directory through OSC 7.
 - Remote directory on the left, built-in editor on the right. Toggle to a local pane for transfers.
 - Upload / download, mkdir, rename, delete, chmod, drag between panes.
 - Transfer queue with progress and cancel.
 - Editor: `⌘S` to save, reload, protection against overwriting someone else's changes, 2 MB limit, binary files open in an external editor.
+- Drop files from Finder onto a terminal pane: they are uploaded to the remote cwd and the path is pasted into the shell.
+- Long command in an inactive tab finishes: system notification and a dot on the tab.
+- Copy shell integration for zsh/bash from the pane menu to enable OSC 7 (terminal → SFTP follow).
 
 ### Tunnels & monitoring
 - Local, remote and dynamic SOCKS tunnels. Autostart, status, live stderr.
@@ -78,7 +83,7 @@ The application code was written from scratch. The only thing it takes from Moba
 
 ### DMG (recommended)
 
-1. Download `NimbusTerm-1.1.3.dmg` from [**Releases**](https://github.com/maestro-37/nimbusterm/releases/latest).
+1. Download `NimbusTerm-1.2.0.dmg` from [**Releases**](https://github.com/maestro-37/nimbusterm/releases/latest).
 2. Open the image and drag **NimbusTerm** into **Applications**.
 3. Launch it.
 
@@ -117,6 +122,7 @@ The interface is available in **English and Russian**. It follows the macOS lang
 | `⌘F` | Find in terminal |
 | `⌘G` / `⇧⌘G` | Find next / previous |
 | `⇧⌘F` | SFTP for the active session |
+| `⌥⌘F` | SFTP side panel in the current tab |
 | `⇧⌘I` | Import sessions |
 | `⌃⌘S` | Show/hide sidebar |
 | `⌘,` | Settings |
